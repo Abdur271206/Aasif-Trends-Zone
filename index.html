@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aasif Trends Zone — Clothing Store</title>
+  <meta name="description" content="Aasif Trends Zone - Demo clothing e-commerce site (single-file)." />
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b6b; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --radius:14px; --maxw:1100px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#071025 0%, #0b1220 100%);color:#e6eef8;display:flex;min-height:100vh;align-items:flex-start;justify-content:center;padding:40px 20px}
+    .container{width:100%;max-width:var(--maxw)}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ffb199);display:flex;align-items:center;justify-content:center;font-weight:700;color:#071025;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,0.45)}
+    .brand h1{margin:0;font-size:20px;letter-spacing:0.2px}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:12px;align-items:center}
+    .search{background:var(--glass);padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.03)}
+    .search input{background:transparent;border:0;outline:0;color:inherit;width:220px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ffb199);color:#071025;border:0}
+
+    main{display:grid;grid-template-columns:280px 1fr;gap:20px}
+
+    /* sidebar */
+    .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .filter-group{margin-bottom:18px}
+    .filter-group h3{margin:0 0 10px 0;font-size:14px}
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);margin:4px 6px 4px 0;cursor:pointer;font-size:13px}
+
+    /* product grid */
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:8px;transition:transform 220ms ease,box-shadow 220ms ease}
+    .card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(2,6,23,0.6)}
+    .img{height:220px;border-radius:10px;overflow:hidden;background:#071025;display:flex;align-items:center;justify-content:center}
+    .img img{width:100%;height:100%;object-fit:cover;display:block}
+    .title{font-weight:600}
+    .price{color:var(--accent);font-weight:700}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+
+    /* cart */
+    .cart-panel{position:fixed;right:18px;bottom:18px;background:linear-gradient(180deg,#071025, #0b1220);border-radius:14px;padding:12px;border:1px solid rgba(255,255,255,0.04);width:320px;max-height:70vh;overflow:auto}
+    .cart-item{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .cart-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);visibility:hidden;opacity:0;transition:opacity 180ms ease,visibility 180ms}
+    .modal.show{visibility:visible;opacity:1}
+    .dialog{background:linear-gradient(180deg,#071025,#081428);padding:18px;border-radius:12px;width:520px;max-width:92%;border:1px solid rgba(255,255,255,0.04)}
+
+    footer{margin-top:20px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:900px){main{grid-template-columns:1fr} .sidebar{order:2} .cart-panel{width:92%;right:4%;left:4%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AA</div>
+        <div>
+          <h1>AasifWear</h1>
+          <p>MOHD AASIF — Clothing</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search" role="search" aria-label="Search products">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+          <input id="search" placeholder="Search clothing, e.g., kurta, t-shirt"/>
+        </div>
+        <button class="btn" id="filterToggle">Filters</button>
+        <button class="btn primary" id="viewCartBtn">Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar" id="sidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin:0">Filters</h2>
+          <button class="btn" id="clearFilters">Clear</button>
+        </div>
+
+        <div class="filter-group">
+          <h3>Category</h3>
+          <div>
+            <span class="chip" data-cat="All">All</span>
+            <span class="chip" data-cat="Men">Men</span>
+            <span class="chip" data-cat="Women">Women</span>
+            <span class="chip" data-cat="Kids">Kids</span>
+            <span class="chip" data-cat="Ethnic">Ethnic</span>
+            <span class="chip" data-cat="Western">Western</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3>Price</h3>
+          <div>
+            <span class="chip" data-price="0-500">Under ₹500</span>
+            <span class="chip" data-price="500-1500">₹500 - ₹1500</span>
+            <span class="chip" data-price="1500-5000">₹1500 - ₹5000</span>
+            <span class="chip" data-price="5000-99999">Above ₹5000</span>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3>Sort</h3>
+          <select id="sort" style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)">
+            <option value="popular">Most popular</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="new">Newest</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <h3>Quick tags</h3>
+          <div>
+            <span class="chip" data-tag="bestseller">Bestseller</span>
+            <span class="chip" data-tag="new">New</span>
+            <span class="chip" data-tag="discount">Discount</span>
+          </div>
+        </div>
+
+      </aside>
+
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin:0">Trending Clothes</h2>
+          <div style="color:var(--muted)">Showing <span id="resultCount">0</span> products</div>
+        </div>
+
+        <div class="products" id="productGrid" aria-live="polite"></div>
+
+        <footer>© <strong>AasifWear</strong> — Built for demo. MOHD AASIF</footer>
+      </section>
+    </main>
+
+    <!-- cart panel (modal-like) -->
+    <div class="modal" id="cartModal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="dialog">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="margin:0">Your Cart</h3>
+          <button class="btn" id="closeCart">Close</button>
+        </div>
+        <div id="cartItems"></div>
+        <div class="cart-footer">
+          <div style="font-weight:700">Total: ₹<span id="cartTotal">0</span></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="clearCart">Clear</button>
+            <button class="btn primary" id="checkout">Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Demo product data
+    const PRODUCTS = [
+      {id:1,name:'Classic White Kurta',price:899,cat:'Ethnic',tag:'bestseller',img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=60'},
+      {id:2,name:'Men Slim Fit Shirt',price:1299,cat:'Men',tag:'new',img:'https://images.unsplash.com/photo-1541099649105-1b4f9f6f0b86?auto=format&fit=crop&w=800&q=60'},
+      {id:3,name:'Women Floral Dress',price:1599,cat:'Women',tag:'bestseller',img:'https://images.unsplash.com/photo-1541099649105-6f9ab5b7e2f4?auto=format&fit=crop&w=800&q=60'},
+      {id:4,name:'Kids Cozy Hoodie',price:799,cat:'Kids',tag:'discount',img:'https://images.unsplash.com/photo-1541099649105-4a3f6f9f9b55?auto=format&fit=crop&w=800&q=60'},
+      {id:5,name:'Denim Jacket',price:2599,cat:'Western',tag:'new',img:'https://images.unsplash.com/photo-1541099649105-9d9f6b5c1a33?auto=format&fit=crop&w=800&q=60'},
+      {id:6,name:'Aasif Premium Blazer',price:4999,cat:'Men',tag:'bestseller',img:'https://images.unsplash.com/photo-1541099649105-8b7d8b7d8c8e?auto=format&fit=crop&w=800&q=60'},
+      {id:7,name:'Saree Elegance',price:3599,cat:'Women',tag:'discount',img:'https://images.unsplash.com/photo-1541099649105-7a7b7c7d7e7f?auto=format&fit=crop&w=800&q=60'},
+      {id:8,name:'Casual Tee Pack',price:499,cat:'Men',tag:'bestseller',img:'https://images.unsplash.com/photo-1541099649105-3c3d3e3f3g3h?auto=format&fit=crop&w=800&q=60'}
+    ];
+
+    // State
+    let cart = JSON.parse(localStorage.getItem('aasif_cart') || '{}');
+
+    // Helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function saveCart(){ localStorage.setItem('aasif_cart', JSON.stringify(cart)); updateCartBtn(); }
+    function updateCartBtn(){ const count = Object.values(cart).reduce((s,n)=>s+n,0); $('#cartCount').textContent = count; }
+
+    // Render products
+    function renderProducts(list){
+      const grid = $('#productGrid'); grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="img"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
+          <div class="title">${p.name}</div>
+          <div style="color:var(--muted);font-size:13px">Category: ${p.cat}</div>
+          <div class="meta">
+            <div class="price">₹${p.price}</div>
+            <div>
+              <button class="btn" data-id="${p.id}" aria-label="View details">View</button>
+              <button class="btn primary" data-add="${p.id}" aria-label="Add to cart">Add</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      $('#resultCount').textContent = list.length;
+    }
+
+    // Filtering & search
+    function applyFilters(){
+      const q = $('#search').value.trim().toLowerCase();
+      const sort = $('#sort').value;
+      const activeCats = $$('.chip.active[data-cat]').map(n=>n.dataset.cat);
+      const activePrice = $$('.chip.active[data-price]').map(n=>n.dataset.price)[0];
+      const activeTags = $$('.chip.active[data-tag]').map(n=>n.dataset.tag);
+
+      let out = PRODUCTS.filter(p=>{
+        if(q && !(p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q) || (p.tag && p.tag.includes(q)))) return false;
+        if(activeCats.length && !activeCats.includes('All') && !activeCats.includes(p.cat)) return false;
+        if(activePrice){
+          const [min,max] = activePrice.split('-').map(Number);
+          if(!(p.price>=min && p.price<=max)) return false;
+        }
+        if(activeTags.length && !activeTags.includes(p.tag)) return false;
+        return true;
+      });
+
+      if(sort==='low') out.sort((a,b)=>a.price-b.price);
+      if(sort==='high') out.sort((a,b)=>b.price-a.price);
+      if(sort==='new') out = out.slice().reverse();
+
+      renderProducts(out);
+    }
+
+    // Cart UI
+    function openCart(){
+      const modal = $('#cartModal'); modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+      renderCartItems();
+    }
+    function closeCart(){ const modal = $('#cartModal'); modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
+
+    function renderCartItems(){
+      const container = $('#cartItems'); container.innerHTML='';
+      const ids = Object.keys(cart).map(Number);
+      if(ids.length===0){ container.innerHTML='<div style="color:var(--muted);padding:12px">Cart is empty.</div>'; $('#cartTotal').textContent = '0'; return; }
+      let total = 0;
+      ids.forEach(id=>{
+        const qty = cart[id]; const p = PRODUCTS.find(x=>x.id===id);
+        if(!p) return;
+        total += p.price * qty;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <div style="flex:1">
+            <div style="font-weight:600">${p.name}</div>
+            <div style="color:var(--muted);font-size:13px">₹${p.price} × ${qty} = ₹${p.price*qty}</div>
+            <div style="margin-top:6px;display:flex;gap:8px">
+              <button class="btn" data-dec="${p.id}">-</button>
+              <button class="btn" data-inc="${p.id}">+</button>
+              <button class="btn" data-rm="${p.id}">Remove</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      $('#cartTotal').textContent = total;
+    }
+
+    // Events
+    document.addEventListener('click', e=>{
+      if(e.target.matches('[data-add]')){
+        const id = e.target.dataset.add*1; cart[id] = (cart[id]||0)+1; saveCart();
+        // tiny add animation
+        e.target.textContent='Added'; setTimeout(()=>e.target.textContent='Add',700);
+      }
+      if(e.target.matches('[data-inc]')){ const id=+e.target.dataset.inc; cart[id]=(cart[id]||0)+1; saveCart(); renderCartItems(); }
+      if(e.target.matches('[data-dec]')){ const id=+e.target.dataset.dec; cart[id]=Math.max(0,(cart[id]||1)-1); if(cart[id]===0) delete cart[id]; saveCart(); renderCartItems(); }
+      if(e.target.matches('[data-rm]')){ const id=+e.target.dataset.rm; delete cart[id]; saveCart(); renderCartItems(); }
+      if(e.target.id==='viewCartBtn' || e.target.closest('#viewCartBtn')) openCart();
+      if(e.target.id==='closeCart') closeCart();
+      if(e.target.id==='clearCart'){ cart={}; saveCart(); renderCartItems(); }
+      if(e.target.id==='checkout'){
+        alert('Checkout demo — no payments. Thank you!'); cart={}; saveCart(); renderCartItems(); closeCart();
+      }
+      if(e.target.classList.contains('chip')){
+        e.target.classList.toggle('active'); applyFilters();
+      }
+      if(e.target.id==='clearFilters'){ $$('.chip.active').forEach(n=>n.classList.remove('active')); $('#search').value=''; $('#sort').value='popular'; applyFilters(); }
+      if(e.target.id==='filterToggle'){ document.getElementById('sidebar').scrollIntoView({behavior:'smooth'}); }
+    });
+
+    $('#search').addEventListener('input', ()=>{ applyFilters(); });
+    $('#sort').addEventListener('change',()=>applyFilters());
+
+    // Close modal on backdrop click
+    $('#cartModal').addEventListener('click', e=>{ if(e.target.id==='cartModal') closeCart(); });
+
+    // Initialize
+    renderProducts(PRODUCTS);
+    updateCartBtn();
+    applyFilters();
+  </script>
+</body>
+</html>
